@@ -42,4 +42,17 @@ func testGroupRole() {
     decorated["Mainland JP"] = group("Mainland JP", now: "JP 01", all: ["JP 01"])
     decoratedExit.chain = ["Node Select", "Mainland JP", "JP 01"]
     expectEqual(GroupRole.current(exit: decoratedExit, proxies: decorated), nil, "不把 Mainland 等子串误认为 Main")
+    // 手动档直接选中节点：路径不经过主/备分组，按节点名开头判断
+    var manual = proxies
+    manual["手动档"] = group("手动档", now: "Main 美国3 - 加利福尼亚", all: ["Auto", "Main 美国3 - 加利福尼亚"])
+    manual["Main 美国3 - 加利福尼亚"] = node("Main 美国3 - 加利福尼亚")
+    manual["Backup 美国2"] = node("Backup 美国2")
+    manual["美国 Main 线路"] = node("美国 Main 线路")
+    var manualExit = main
+    manualExit.chain = ["Node Select", "手动档", "Main 美国3 - 加利福尼亚"]
+    expectEqual(GroupRole.current(exit: manualExit, proxies: manual), .main, "手动选中 Main 开头的节点时显示 M")
+    manualExit.chain = ["Node Select", "手动档", "Backup 美国2"]
+    expectEqual(GroupRole.current(exit: manualExit, proxies: manual), .backup, "手动选中 Backup 开头的节点时显示 B")
+    manualExit.chain = ["Node Select", "手动档", "美国 Main 线路"]
+    expectEqual(GroupRole.current(exit: manualExit, proxies: manual), nil, "节点名不以 Main 开头时不推测")
 }
