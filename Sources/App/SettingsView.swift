@@ -289,15 +289,23 @@ struct ControllerEditor: View {
         let portValue = Int(port.trimmingCharacters(in: .whitespaces)) ?? ControllerAddress.defaultPort
         config.url = ControllerAddress(host: trimmedHost, port: portValue, https: https).url
         config.secret = secret.trimmingCharacters(in: .whitespacesAndNewlines)
+        #if APP_STORE
+        config.socketPath = nil
+        #else
         let socket = socketPath.trimmingCharacters(in: .whitespacesAndNewlines)
         config.socketPath = socket.isEmpty ? nil : socket
+        #endif
         config.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if config.name.isEmpty { config.name = config.displayAddress }
         return config
     }
 
     private var canSave: Bool {
+        #if APP_STORE
+        !host.trimmingCharacters(in: .whitespaces).isEmpty
+        #else
         !host.trimmingCharacters(in: .whitespaces).isEmpty || !socketPath.trimmingCharacters(in: .whitespaces).isEmpty
+        #endif
     }
 
     var body: some View {
@@ -326,15 +334,23 @@ struct ControllerEditor: View {
                         .help(L10n.t(showSecret ? "controllers.hide_secret" : "controllers.show_secret"))
                     }
                 } footer: {
+                    #if APP_STORE
+                    Text(L10n.t("controllers.store_network_only"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    #else
                     Text(L10n.t("controllers.paste_hint"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    #endif
                 }
+                #if !APP_STORE
                 Section {
                     DisclosureGroup(L10n.t("controllers.advanced"), isExpanded: $showAdvanced) {
                         TextField(L10n.t("controllers.socket"), text: $socketPath, prompt: Text("/tmp/verge/verge-mihomo.sock"))
                     }
                 }
+                #endif
             }
             .formStyle(.grouped)
 
@@ -400,6 +416,7 @@ struct AboutPane: View {
     @ObservedObject private var updater = UpdateController.shared
     @State private var showMBFeedback = false
     @State private var mbFeedbackID = 0
+    @State private var showPrivacy = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -409,9 +426,11 @@ struct AboutPane: View {
                 .frame(width: 96, height: 96)
                 .contentShape(Rectangle())
                 .onTapGesture(count: 5) {
+                    #if !APP_STORE
                     prefs.mbEnabled.toggle()
                     showMBFeedback = true
                     mbFeedbackID += 1
+                    #endif
                 }
                 .overlay(alignment: .top) {
                     if showMBFeedback {
@@ -435,6 +454,19 @@ struct AboutPane: View {
                 .onDisappear { showMBFeedback = false }
             Text("ClashBar").font(.system(size: 22, weight: .bold))
             Text(versionText).foregroundStyle(.secondary)
+            #if APP_STORE
+            Button("Privacy Policy / 隐私政策") { showPrivacy = true }
+                .sheet(isPresented: $showPrivacy) {
+                    VStack(alignment: .trailing, spacing: 16) {
+                        ScrollView {
+                            Text(privacyPolicy).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Button("OK / 好") { showPrivacy = false }.keyboardShortcut(.defaultAction)
+                    }
+                    .padding(24)
+                    .frame(width: 560, height: 500)
+                }
+            #endif
             Text(L10n.t("about.tagline"))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
@@ -474,5 +506,11 @@ struct AboutPane: View {
             return L10n.t("about.version", ["version": version])
         }
         return L10n.t("about.dev")
+    }
+
+    private var privacyPolicy: String {
+        guard let url = Bundle.main.url(forResource: "PrivacyPolicy", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return "Privacy policy unavailable / 无法读取隐私政策" }
+        return text
     }
 }

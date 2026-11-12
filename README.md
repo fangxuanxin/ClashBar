@@ -79,6 +79,10 @@ All build scripts share `Scripts/build-env.sh`. Optionally set `CLASHBAR_SSD_ROO
 
 An `Xcode.app` inside the external working directory is selected automatically when available; otherwise the local tools are used. The system `xcode-select` setting is unchanged. Use `CLASHBAR_STORAGE=local Scripts/build.sh` to force local storage. An explicit `DEVELOPER_DIR` takes priority. Xcode must be installed separately; GUI caches are not relocated. Keep the drive connected throughout a build.
 
+## Mac App Store preparation
+
+The store build has separate sandbox entitlements, privacy resources and a signed package workflow. A local preview can be built without a developer membership. It uses HTTP/HTTPS controllers and does not read other apps’ configurations or discover the default gateway. See the [submission preparation guide](docs/app-store.md) for build commands, store copy and account-dependent steps.
+
 ## Updates
 
 Developer ID signed direct builds use Sparkle for automatic checks, downloads and installation, with stable and beta channels. Homebrew installations check their owning tap and offer a confirmed Brew upgrade. Development builds open Releases; `CLASHBAR_DISTRIBUTION=app-store` excludes Sparkle and external update controls for future store distribution.

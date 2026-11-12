@@ -1,6 +1,7 @@
 #!/bin/bash
 # 构建并安装到 ~/Applications，然后启动（开发自用）
 set -euo pipefail
+[[ "${CLASHBAR_DISTRIBUTION:-direct}" == direct ]] || { echo '商店预览版请从 AppStore 构建目录手动打开。' >&2; exit 1; }
 cd "$(dirname "$0")/.."
 source Scripts/build-env.sh
 Scripts/make-icon.sh

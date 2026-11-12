@@ -92,6 +92,9 @@ enum Discovery {
 
     /// 本机配置文件里声明的控制器
     static func configFileCandidates(home: String = NSHomeDirectory()) -> [(ControllerConfig, String)] {
+        #if APP_STORE
+        return []
+        #else
         let fm = FileManager.default
         var roots = [".config/clash", ".config/mihomo", ".config/clash.meta"].map { (home as NSString).appendingPathComponent($0) }
         let support = (home as NSString).appendingPathComponent("Library/Application Support")
@@ -123,10 +126,14 @@ enum Discovery {
             }
         }
         return results
+        #endif
     }
 
     /// 读取默认网关（路由器上的 OpenClash 等）
     static func defaultGateway() -> String? {
+        #if APP_STORE
+        return nil
+        #else
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/sbin/route")
         process.arguments = ["-n", "get", "default"]
@@ -142,6 +149,7 @@ enum Discovery {
             if parts.count == 2, parts[0] == "gateway" { return parts[1] }
         }
         return nil
+        #endif
     }
 
     /// 测试一个控制器：能读 /version 即可用；401 说明需要口令

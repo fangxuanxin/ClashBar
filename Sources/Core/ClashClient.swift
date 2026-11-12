@@ -77,8 +77,12 @@ struct ClashClient: Sendable {
         let status: Int
         let data: Data
         if let socket = config.socketPath, !socket.isEmpty {
+            #if APP_STORE
+            throw ClashError.unreachable(L10n.t("controllers.store_network_only"))
+            #else
             (status, data) = try await UnixSocketHTTP.send(socketPath: socket, method: method, target: path + queryString,
                                                          secret: config.secret, body: bodyData, timeout: timeout)
+            #endif
         } else {
             let base = config.url.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             guard let url = URL(string: base + path + queryString), let scheme = url.scheme?.lowercased(),

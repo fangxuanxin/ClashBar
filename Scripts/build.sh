@@ -22,6 +22,9 @@ FLAGS=(-swift-version 5 -module-cache-path "$BUILD/ModuleCache")
 DISTRIBUTION="${CLASHBAR_DISTRIBUTION:-direct}"
 UPDATE_FLAGS=()
 if [[ "$DISTRIBUTION" == app-store ]]; then
+    BUILD="$BUILD/AppStore"
+    APP="$BUILD/ClashBar.app"
+    mkdir -p "$BUILD/ModuleCache"
     UPDATE_FLAGS=(-D APP_STORE)
 elif [[ "$DISTRIBUTION" == direct ]]; then
     Scripts/fetch-sparkle.sh
@@ -49,7 +52,9 @@ CORE=(Sources/Core/*.swift)
 APP_SOURCES=(Sources/App/*.swift)
 
 echo "▸ 运行核心测试"
-xcrun swiftc "${FLAGS[@]}" -parse-as-library -target "$(uname -m)-apple-macosx$MIN_OS" \
+TEST_FLAGS=("${FLAGS[@]}")
+[[ "$DISTRIBUTION" == app-store ]] && TEST_FLAGS+=(-D APP_STORE)
+xcrun swiftc "${TEST_FLAGS[@]}" -parse-as-library -target "$(uname -m)-apple-macosx$MIN_OS" \
     "${CORE[@]}" Tests/*.swift -o "$BUILD/core-tests"
 "$BUILD/core-tests"
 
@@ -94,6 +99,28 @@ else
 fi
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cp -R Resources/en.lproj Resources/zh-Hans.lproj "$APP/Contents/Resources/"
+SIGN_FLAGS=(--force)
+if [[ "$DISTRIBUTION" == app-store ]]; then
+    cp Resources/PrivacyPolicy.txt "$APP/Contents/Resources/"
+    cp Resources/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
+    cp Resources/AppStore.entitlements "$BUILD/AppStore.entitlements"
+    SIGN_FLAGS+=(--entitlements "$BUILD/AppStore.entitlements")
+    if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+        case "$SIGN_IDENTITY" in
+            "Apple Distribution:"*|"3rd Party Mac Developer Application:"*|"Mac App Distribution:"*) ;;
+            *) echo '错误：商店版需要 Mac App Distribution 或 Apple Distribution 应用证书。' >&2; exit 1 ;;
+        esac
+        : "${APP_STORE_PROFILE:?请设置 APP_STORE_PROFILE 为商店分发 provisioning profile 的路径}"
+        security cms -D -i "$APP_STORE_PROFILE" > "$BUILD/profile.plist"
+        PROFILE_APP_ID="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.application-identifier' "$BUILD/profile.plist")"
+        PROFILE_TEAM="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.team-identifier' "$BUILD/profile.plist")"
+        BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
+        [[ "$PROFILE_APP_ID" == *."$BUNDLE_ID" ]] || { echo '错误：profile 与 Bundle ID 不匹配。' >&2; exit 1; }
+        /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $PROFILE_APP_ID" "$BUILD/AppStore.entitlements"
+        /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $PROFILE_TEAM" "$BUILD/AppStore.entitlements"
+        cp "$APP_STORE_PROFILE" "$APP/Contents/embedded.provisionprofile"
+    fi
+fi
 
 echo "▸ 签名"
 if [[ "$DISTRIBUTION" == direct && -n "${SIGN_IDENTITY:-}" ]]; then
@@ -107,9 +134,9 @@ if [[ "$DISTRIBUTION" == direct && -n "${SIGN_IDENTITY:-}" ]]; then
     done
 fi
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-    codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
+    codesign "${SIGN_FLAGS[@]}" --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
 else
-    codesign --force --sign - "$APP"
+    codesign "${SIGN_FLAGS[@]}" --sign - "$APP"
 fi
 codesign --verify --strict "$APP"
 echo "✓ 已生成 ${APP}（$(lipo -archs "$APP/Contents/MacOS/ClashBar")）"

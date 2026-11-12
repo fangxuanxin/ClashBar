@@ -97,9 +97,11 @@ final class Preferences: ObservableObject {
 
     /// 旧版用 LaunchAgent 实现开机启动；迁移到 SMAppService 并删掉旧文件
     func migrateLegacyLaunchAgent() {
+        #if !APP_STORE
         let legacy = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/org.clashbar.ClashBar.plist")
         guard FileManager.default.fileExists(atPath: legacy.path) else { return }
         try? FileManager.default.removeItem(at: legacy)
         try? SMAppService.mainApp.register()
+        #endif
     }
 }

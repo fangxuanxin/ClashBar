@@ -3,6 +3,9 @@ Scripts/build-storage.local.sh
 *.privatekey
 *.p12
 *.p8
+*.provisionprofile
+*.mobileprovision
+*.pkg
 .DS_Store
 *.app/
 *.dmg

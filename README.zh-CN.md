@@ -89,6 +89,10 @@ Scripts/make-icon.sh          # 重新生成 Resources/AppIcon.icns
 
 外置工作目录内存在 `Xcode.app` 时，构建会自动使用它；没有时继续使用本机工具。只对当前脚本进程设置工具链，不修改系统的 `xcode-select`。可用 `CLASHBAR_STORAGE=local Scripts/build.sh` 强制本机编译；显式设置的 `DEVELOPER_DIR` 优先。完整 Xcode 需另行安装，本配置不会下载它，也不迁移 Xcode 图形界面的缓存。编译过程中请保持硬盘连接。
 
+## Mac App Store 准备
+
+商店版已独立配置沙盒、出站网络权限、隐私声明和签名打包流程，无需开发者账号即可生成本地预览版。商店版通过 HTTP/HTTPS 连接已有控制器，不自动读取其他客户端配置，也不自动探测网关。构建命令、商店文案及注册后的提交清单见 [商店发布准备](docs/app-store.md)。
+
 ## 自动更新
 
 已接入 Sparkle：Developer ID 签名的直接下载版支持自动检查、下载安装及正式版/测试版通道；Homebrew 安装支持在应用中检查并确认升级；开发构建打开 Releases。商店构建用 `CLASHBAR_DISTRIBUTION=app-store` 排除 Sparkle。

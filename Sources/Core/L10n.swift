@@ -50,6 +50,7 @@ enum L10n {
 
     static let catalog: [String: [String: String]] = [
         "en": [
+            "controllers.store_network_only": "The App Store version connects over HTTP or HTTPS. Enter your controller host, port and secret manually; other apps’ configuration files and Unix sockets are unavailable.",
             "updates.title": "Updates",
             "updates.check": "Check for Updates…",
             "updates.checking": "Checking for updates…",
@@ -200,6 +201,7 @@ enum L10n {
 "discovery.via_gateway": "default gateway",
         ],
         "zh-Hans": [
+            "controllers.store_network_only": "商店版通过 HTTP 或 HTTPS 连接。请手动填写控制器主机、端口和口令；无法读取其他应用的配置文件或 Unix 套接字。",
             "updates.title": "更新",
             "updates.check": "检查更新…",
             "updates.checking": "正在检查更新…",

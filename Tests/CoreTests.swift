@@ -262,10 +262,21 @@ func testRegion() {
 @main
 enum TestMain {
     static func main() async {
+        #if APP_STORE
+        expect(Discovery.configFileCandidates().isEmpty, "商店版不扫描其他应用配置")
+        expect(Discovery.defaultGateway() == nil, "商店版不启动 route 子进程")
+        do {
+            _ = try await ClashClient(config: ControllerConfig(name: "Socket", url: "http://localhost", socketPath: "/tmp/test.sock")).version()
+            expect(false, "商店版拒绝外部 Unix 套接字")
+        } catch let error as ClashError {
+            expectEqual(error, .unreachable(L10n.t("controllers.store_network_only")), "商店版给出网络连接提示")
+        } catch { expect(false, "错误类型") }
+        #endif
         await testSavedControllerSelection()
         testUpdatePolicy()
         testGroupRole()
         testHistory()
+        testPassiveLatency()
         testResolveViaMatch()
         testResolveOtherBranch()
         testResolveDirectNodeSelected()
@@ -276,7 +287,6 @@ enum TestMain {
         testGroupOrder()
         testRegion()
         testParseConfig()
-        testPassiveLatency()
         testDiscoveryNaming()
         testControllerAddress()
         testDecoding()
