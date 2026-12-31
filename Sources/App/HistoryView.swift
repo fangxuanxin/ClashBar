@@ -69,6 +69,7 @@ struct HistoryView: View {
     @State private var eventLimit = 100
     @State private var sampleOrigin = "core"
     @State private var exporting = false
+    @State private var showingStatistics = false
 
     init(history: HistoryModel, model: AppModel, prefs: Preferences, initialTab: Int = 0, initialGroup: String = "", initialHours: Int = 24) {
         self.history = history
@@ -160,6 +161,10 @@ struct HistoryView: View {
                 }
                 .disabled(exporting)
                 Spacer()
+                Button(HistoryText.text("Runtime statistics", "运行统计")) { showingStatistics = true }
+                    .sheet(isPresented: $showingStatistics) {
+                        RefreshStatisticsView(history: history)
+                    }
             }
         }
         .padding(22)
@@ -176,7 +181,7 @@ struct HistoryView: View {
                 Task { await history.clear(); model.refresh() }
             }
         } message: {
-            Text(HistoryText.text("This deletes observations and test samples for every controller.", "将删除所有控制器的观测记录和测速样本。"))
+            Text(HistoryText.text("This deletes all observations, test samples and runtime statistics.", "将删除所有控制器的观测记录、测速样本和运行统计。"))
         }
         .onChange(of: group) { _ in selectedInterval = nil; eventLimit = 100 }
         .onChange(of: hours) { _ in selectedInterval = nil; eventLimit = 100 }
@@ -415,5 +420,57 @@ struct HistoryView: View {
             if !group.isEmpty, !groups.contains(group) { group = "" }
             loadError = nil
         } catch is CancellationError {} catch { loadError = error.localizedDescription }
+    }
+}
+
+struct RefreshStatisticsView: View {
+    @ObservedObject var history: HistoryModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(HistoryText.text("Runtime statistics", "运行统计")).font(.title2.weight(.semibold))
+            Text(HistoryText.text(
+                "Last 30 calendar days across all controllers. Success counts completed controller refreshes. Cancelled requests and node latency tests are excluded.",
+                "汇总所有控制器近 30 个自然日的刷新结果。成功率按完成的刷新计算，取消的请求和节点测速不计入。"
+            )).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if history.refreshLog.days.isEmpty {
+                Text(HistoryText.text("No refreshes recorded yet.", "还没有刷新记录。"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(history.refreshLog.days) { day in
+                            HStack {
+                                Text(day.day, format: .dateTime.year().month().day()).fontWeight(.semibold)
+                                Spacer()
+                                Text(HistoryText.text("Successful", "刷新成功"))
+                                Text("\(day.successes) / \(day.attempts)")
+                                Text(day.successRate.map { String(format: "%.1f%%", $0 * 100) } ?? "—")
+                                    .fontWeight(.medium)
+                            }
+                            Text(HistoryText.text(
+                                "Timeout \(day.timeouts)  ·  Unreachable \(day.unreachable)  ·  Auth \(day.authentication)  ·  Configuration \(day.configuration)  ·  Response \(day.responses)",
+                                "超时 \(day.timeouts)　无法连接 \(day.unreachable)　认证失败 \(day.authentication)　配置错误 \(day.configuration)　响应异常 \(day.responses)"
+                            ))
+                            let peak = day.peakBytes == 0 ? "—" : ByteCountFormatter.string(fromByteCount: Int64(clamping: day.peakBytes), countStyle: .memory)
+                            Text(HistoryText.text(
+                                "Sleep \(day.sleeps)  ·  Network changes \(day.networkChanges)  ·  Peak sampled RSS \(peak)",
+                                "睡眠 \(day.sleeps)　网络变化 \(day.networkChanges)　常驻内存采样峰值 \(peak)"
+                            )).foregroundStyle(.secondary)
+                            Divider()
+                        }
+                    }.monospacedDigit().padding(.trailing, 8)
+                }
+            }
+            HStack {
+                Text(HistoryText.text("Local only. Pauses and clears with history.", "仅存于本机，随历史一起暂停和清空。"))
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button(HistoryText.text("Done", "完成")) { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .frame(width: 560, height: 420)
+        .padding(22)
     }
 }

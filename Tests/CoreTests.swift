@@ -276,6 +276,7 @@ enum TestMain {
         testUpdatePolicy()
         testGroupRole()
         testHistory()
+        testRefreshStatistics()
         testPassiveLatency()
         testResolveViaMatch()
         testResolveOtherBranch()

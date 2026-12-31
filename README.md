@@ -6,13 +6,15 @@ Open **Switch History…** (⌘H) to inspect the last hour, 24 hours, 7 days or 
 
 History starts when recording is enabled. Polling may miss transitions between refreshes; timestamps indicate detection time. Sleep, disconnection and paused recording leave gaps. Load balancing has no single terminal node. Test samples come from existing core results for the observed exit node, retain their original timestamps and are deduplicated. Legacy ClashBar active tests remain separately selectable. Test failures do not prove outages and selection duration is not uptime or traffic usage.
 
-Records stay in the local application support directory at `History/history.sqlite`, readable only by the current user. The database contains no plaintext controller secrets or addresses, visited domains or connection details. It retains 30 days without creating backups. Use **Export…** at the bottom of the history window to save all stored controllers' raw intervals and test samples as JSON, regardless of the current filters. Exported timestamps use Unix seconds, and failed test delays remain null. Pause recording or clear all controller history from the history window. Removing a controller configuration does not automatically remove its history. History is not uploaded to the developer.
+Records stay in the local application support directory at `History/history.sqlite`, readable only by the current user. The database contains no plaintext controller secrets or addresses, visited domains or connection details. It retains 30 days without creating backups. Use **Export…** at the bottom of the history window to save all stored controllers' raw intervals and test samples as JSON, regardless of the current filters. Exported timestamps use Unix seconds, and failed test delays remain null. Pause recording or clear all controller history from the history window. Removing a controller configuration does not automatically remove its history. History is not uploaded to the developer. Check exported names, paths and test URLs before sharing.
+
+**Switch History → Runtime statistics** shows 30 local calendar days of refresh success rates, failure categories, sleep and network change counts, and peak resident memory sampled at refresh time across all controllers. Internal retries count as one refresh. Cancelled refreshes are excluded. These local preferences pause and clear with history and are excluded from exports.
 
 English | [简体中文](README.zh-CN.md)
 
 A native macOS menu bar app for Clash-API cores (Clash, Mihomo, sing-box). At a glance it tells you which country or region your default exit is in, and lets you switch modes and nodes without opening a dashboard.
 
-> Early development (v0.1.2). Builds are not yet signed with a Developer ID.
+> ClashBar 0.2.3 is signed with Developer ID and notarized by Apple. Requires macOS 13 or later on Apple silicon or Intel.
 
 ## Install
 
@@ -22,7 +24,7 @@ brew trust fangxuanxin/tap
 brew install --cask fangxuanxin/tap/clashbar
 ```
 
-Or download `ClashBar.zip` from [Releases](https://github.com/fangxuanxin/ClashBar/releases). Because the app is not notarized yet, macOS blocks the first launch: open System Settings → Privacy & Security and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/ClashBar.app`.
+Or download [ClashBar.zip](https://github.com/fangxuanxin/ClashBar/releases/download/v0.2.3/ClashBar.zip), unzip it, quit ClashBar if it is running and move ClashBar.app to Applications. Keep macOS security checks enabled.
 
 ## Menu bar icon
 
@@ -87,7 +89,7 @@ The store build has separate sandbox entitlements, privacy resources and a signe
 
 Developer ID signed direct builds use Sparkle for automatic checks, downloads and installation, with stable and beta channels. Homebrew installations check their owning tap and offer a confirmed Brew upgrade. Development builds open Releases; `CLASHBAR_DISTRIBUTION=app-store` excludes Sparkle and external update controls for future store distribution.
 
-Existing v0.1.1 installations need one manual upgrade. Production direct updates require Developer ID signing, notarization and publication of the signed feed; these have not been published as part of this implementation. See [update and release procedures](docs/updates.md) for candidate generation, key backups and integration tests.
+Direct installs of 0.2.2 and earlier need one manual upgrade to 0.2.3 to enable signed updates. Homebrew users can run `brew update && brew upgrade --cask fangxuanxin/tap/clashbar`. See [update and release procedures](docs/updates.md).
 
 ## Layout
 

@@ -1,6 +1,6 @@
 # 自动更新与发布
 
-参考 CodexBar 的渠道区分方式，使用 Sparkle 2.10.1，最低系统仍为 macOS 13。现有公开 v0.1.1 没有更新器，需要手动安装一次带更新器的版本，或通过 Homebrew 升级一次。
+参考 CodexBar 的渠道区分方式，使用 Sparkle 2.10.1，最低系统仍为 macOS 13。已发布的临时签名直装版需手动安装一次正式签名版，Homebrew 安装继续通过原渠道升级。
 
 ## 用户操作
 
@@ -23,9 +23,25 @@ CLASHBAR_CREATE_UPDATE_KEY=1 xcrun swift Scripts/update-key.swift
 
 脚本只输出公钥，已有密钥时复用，格式错误时拒绝覆盖。公钥应与仓库中的文件一致。
 
-正式直接下载版还需要 Apple Developer Program 的 Developer ID Application 证书及公证凭证。更新签名不能替代 Apple 代码签名或公证。当前开发机器尚无可用的 Developer ID 身份，本次没有生成或发布正式自动更新包。
+正式直装版还需要 Developer ID Application 签名和 Apple 公证。可以通过 Xcode 登录的开发者团队使用云管理的发行证书，也可以使用本机发行证书及公证凭证。
 
-## 生成发布候选
+## 通过 Xcode 云签名生成直装候选
+
+使用完整 Xcode，确认本机 Apple Development 身份属于目标团队。若存在多个身份，设置 `DEVELOPMENT_SIGN_IDENTITY` 选择对应的开发证书。先同步脚本和工程中的版本号、构建号，核对项目公钥和已有更新源。
+
+```sh
+Scripts/release-xcode.sh prepare
+Scripts/release-xcode.sh submit
+Scripts/release-xcode.sh finish
+```
+
+`prepare` 编译双架构应用并建立本地开发签名归档。`submit` 允许 Xcode 管理该团队的签名资源，将直装包提交给 Apple 公证。该命令不会提交商店审核。上传成功后保留整个 `Notary/版本-构建号` 目录。若 Apple 仍在处理，稍后只重跑 `finish`，无需重新提交。可设置 `CLASHBAR_XCODE_WORK` 指向包含 `Direct.xcarchive` 的既有工作目录。
+
+`finish` 导出已公证应用，校验团队、版本、签名、公证票据、Gatekeeper 和更新配置，随后在构建目录的 `releases/版本-构建号/` 生成 ZIP、签名更新源和校验清单。压缩包会重新解压比对并验证。公开发布前仍需按下文核对下载地址和线上文件。
+
+需要自动等待时，用 `Scripts/release-xcode.sh wait` 替代 `finish`。仅对处理中的公证和暂时性网络错误重试，最长约 48 小时，间隔从 1 分钟逐步增加至 15 分钟。退出、关机或断开外置盘后，可继续使用原归档执行 `finish`。诊断日志位于归档旁的 `export-status.log`，请勿公开。
+
+## 通过本机发行证书生成直装候选
 
 1. 修改 `Resources/Info.plist` 的显示版本和构建号。构建号为跨正式版和测试版统一递增的正整数。测试版显示版本使用 `0.1.3-beta.1` 一类格式。
 2. 确认本地 `appcast.xml` 包含已有公开更新记录；首次发布时为空源正常，之后保留旧记录，尤其是最新正式版。将对应实现、版本号和公钥纳入待发布源码。
@@ -59,6 +75,8 @@ Scripts/release.sh
 ```sh
 Scripts/build.sh --universal
 Scripts/test-updater.sh
+Scripts/test-history.sh
+Scripts/test-passive.sh --sandbox
 uv run Tests/Integration/update-smoke.py
 CLASHBAR_DISTRIBUTION=app-store Scripts/build.sh
 ```

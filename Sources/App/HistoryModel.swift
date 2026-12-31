@@ -13,6 +13,7 @@ final class HistoryModel: ObservableObject {
     }
     private var service: HistoryService?
     private let defaults: UserDefaults
+    private(set) var refreshLog: RefreshLog
     private var session = UUID().uuidString
     private var generation = 0
     private var lastController: String?
@@ -22,11 +23,17 @@ final class HistoryModel: ObservableObject {
 
     init(url: URL? = nil, defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        refreshLog = RefreshLog(defaults: defaults)
         let databaseURL = url ?? Preferences.supportDirectory.appendingPathComponent("History/history.sqlite")
         enabled = !defaults.bool(forKey: "historyPaused")
         do {
             service = try HistoryService(url: databaseURL)
         } catch { self.error = error.localizedDescription }
+    }
+
+    func record(_ event: RefreshStatistics.Event) {
+        guard enabled else { return }
+        refreshLog.record(event)
     }
 
     func interrupt() {
@@ -78,6 +85,7 @@ final class HistoryModel: ObservableObject {
 
     func clear() async {
         interrupt()
+        refreshLog.clear()
         guard let service else { return }
         do {
             try await service.clear()

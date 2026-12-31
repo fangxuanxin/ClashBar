@@ -11,7 +11,7 @@ bash Scripts/check-app-store.sh
 
 产物为构建根目录的 `AppStore/ClashBar.app`，包含 Apple Silicon 和 Intel 架构。构建根目录沿用 `Scripts/build-env.sh` 的外置卷/本机选择规则，商店产物不覆盖直接下载版。不设置 `SIGN_IDENTITY` 时使用 ad hoc 签名，仅供准备和本机试验，不能上传或放入公开更新源。
 
-商店版开启 App Sandbox，只申请出站网络权限；排除 Sparkle、更新源和更新菜单。包含 `PrivacyInfo.xcprivacy`，以 `CA92.1` 声明本应用的 UserDefaults 偏好读写。中英文隐私政策正文为 `Resources/PrivacyPolicy.txt`，可在设置的「关于」页打开；该政策适用于商店版，直接下载版的 Sparkle 和 Homebrew 更新行为需另外说明。
+商店版开启 App Sandbox，申请出站网络和用户选择文件的读写权限，后者用于导出历史；排除 Sparkle、更新源和更新菜单。包含 `PrivacyInfo.xcprivacy`，以 `CA92.1` 声明本应用的 UserDefaults 偏好读写。中英文隐私政策正文为 `Resources/PrivacyPolicy.txt`，可在设置的「关于」页打开；该政策适用于商店版，直接下载版的 Sparkle 和 Homebrew 更新行为需另外说明。
 
 ## 沙盒下的功能差异
 
@@ -36,9 +36,11 @@ bash Scripts/package-app-store.sh
 
 脚本从 profile 提取应用标识及 Team ID，嵌入 profile，生成签名的 `AppStore/ClashBar-版本-构建号.pkg`，不会上传。私钥、证书和 profile 不提交 Git。静态检查不能验证 profile 的全部资格（有效期、证书绑定、分发类型等）；使用 Transporter 验证候选包，修复返回问题，再上传 App Store Connect。商店流程不使用站外发布的 `release.sh` 或 Developer ID 公证流程。
 
-`Resources/Info.plist` 中 `CFBundleShortVersionString` 是营销版本，`CFBundleVersion` 是构建号。重新上传前递增构建号。首发可沿用 `0.1.2`，是否改为 `1.0.0` 留待正式发布决定。
+`Resources/Info.plist` 中 `CFBundleShortVersionString` 是营销版本，`CFBundleVersion` 是构建号。重新上传前递增构建号。脚本与 Xcode 工程的显示版本及构建号必须一致。
 
 ## 提交前实际验证
+
+运行 `TEST_SIGN_IDENTITY='Apple Development' Scripts/test-passive.sh --sandbox`，在独立的测试容器中验证出站 HTTP、采集、运行统计和历史写入。使用本机回环测试服务，不连接真实控制器。
 
 使用 Apple Development 签名和开发 profile，在独立测试环境验证沙盒行为。当前脚本的商店 `SIGN_IDENTITY` 路径面向分发签名；开发签名需使用 Xcode 配置开发 profile 和同样的沙盒权限。分发签名的上传产物不能作为本地可运行性的依据。
 
@@ -46,7 +48,7 @@ bash Scripts/package-app-store.sh
 - [ ] 本机 HTTP 控制器能连接，配置重启后仍在容器内，无沙盒拒绝日志。
 - [ ] 局域网控制器测试本地网络权限允许、拒绝、重新授权。
 - [ ] HTTP/HTTPS、口令错误、断线及恢复正常。
-- [ ] 节点、分组、模式切换和延迟测试在真实控制器上正常。
+- [ ] 在真实控制器上验证节点、分组、模式切换和已有延迟记录的显示。
 - [ ] 语言、复制出口信息、登录时启动、隐私政策正常。
 - [ ] 菜单和关于页没有外部更新入口。
 - [ ] Apple Silicon 和 Intel 分别运行验证；交叉编译不能代替运行验证。

@@ -18,7 +18,7 @@ No ClashBar account or in-app purchase is required. A compatible external contro
 - 专用控制器 HTTPS 主机与端口：待部署并验证。
 - 专用控制器 secret：仅填写于 App Store Connect 私有审核备注，不提交公开仓库。
 - 测试环境有效期：覆盖审核及可能的复审。
-- 测试节点名称、切换和延迟测试范围：按实际环境填写。
+- 测试节点名称、可切换范围与可供查看的健康检查记录按实际环境填写。
 
 ## 测试步骤
 

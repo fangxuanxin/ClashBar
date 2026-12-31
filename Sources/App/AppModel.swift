@@ -73,7 +73,11 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { self?.history.interrupt(); self?.refresh() }
         }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.history.interrupt(); self?.refreshTask?.cancel() }
+            MainActor.assumeIsolated {
+                self?.history.record(.sleep)
+                self?.history.interrupt()
+                self?.refreshTask?.cancel()
+            }
         }
         // 网络变化（换 Wi-Fi、插拔网线）后稍等再刷新，并重新检测控制器
         let monitor = NWPathMonitor()
@@ -84,6 +88,7 @@ final class AppModel: ObservableObject {
                 guard self.pathSeen else { self.pathSeen = true; return }
                 self.networkDebounce?.cancel()
                 let work = DispatchWorkItem { [weak self] in
+                    self?.history.record(.networkChange)
                     self?.controllerChanged()
                 }
                 self.networkDebounce = work
@@ -164,6 +169,7 @@ final class AppModel: ObservableObject {
         if let autoController { return autoController }
         if !prefs.controllers.isEmpty {
             let controller = try await Discovery.firstReachable(prefs.controllers)
+            try Task.checkCancellation()
             autoController = controller
             return controller
         }
@@ -194,6 +200,7 @@ final class AppModel: ObservableObject {
                 if let cache = rulesCache, cache.key == controller.endpointKey, Date().timeIntervalSince(cache.fetched) < 300 {
                     rules = cache.rules
                 } else if let fresh = try? await client.rules() {
+                    try Task.checkCancellation()
                     rulesCache = (controller.endpointKey, Date(), fresh)
                     rules = fresh
                 } else {
@@ -209,27 +216,23 @@ final class AppModel: ObservableObject {
             startupRetries = 0
             let observedAt = Date()
             lastUpdated = observedAt
+            if historyToken == history.observationGeneration { history.record(.refresh(nil)) }
             if let snapshot { await history.observe(snapshot, interval: prefs.refreshInterval, at: observedAt, token: historyToken) }
             if Task.isCancelled { return }
             await readHealth(controller: controller, exit: exit, proxies: proxies, historyToken: historyToken, observedAt: observedAt)
         } catch is CancellationError {
             return
-        } catch let error as ClashError {
-            if wasLocked && retryAutomatic {
-                autoController = nil
-                rulesCache = nil
-                await performRefresh(retryAutomatic: false)
-                return
-            }
-            fail(error)
         } catch {
+            guard !Task.isCancelled else { return }
             if wasLocked && retryAutomatic {
                 autoController = nil
                 rulesCache = nil
                 await performRefresh(retryAutomatic: false)
                 return
             }
-            fail(.unreachable(error.localizedDescription))
+            let failure = error as? ClashError ?? .unreachable(error.localizedDescription)
+            if historyToken == history.observationGeneration { history.record(.refresh(failure)) }
+            fail(failure)
         }
     }
 

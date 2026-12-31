@@ -1,10 +1,14 @@
 ClashBar 隐私政策 / Privacy Policy
-更新日期 / Updated: 2026-11-08
+更新日期 / Updated: 2026-12-30
 适用范围：Mac App Store 版本 / Scope: Mac App Store version
 
-切换历史默认在本机记录控制器名称、模式、节点与分组名称、选择路径、观测时间和默认出口测速结果，保留最近 30 天。控制器历史身份由连接参数摘要生成，不在历史库保存明文口令或地址。最多保留 5 份每日恢复备份，备份可能包含更早的记录。可在「切换历史」暂停记录或清空所有记录和恢复备份。历史不包含访问域名或连接明细，不上传开发者服务器。删除控制器配置不会自动清除其历史，可另行清空。
+切换历史默认在本机记录控制器名称、模式、节点与分组名称、选择路径、观测时间和默认出口测速结果，保留最近 30 天。控制器历史身份由连接参数摘要生成，不单独保存控制器地址或明文口令。请避免在名称中包含敏感信息。应用不创建历史备份。可在「切换历史」暂停记录、清空全部记录或导出所有控制器的历史 JSON。导出文件含名称、路径和测试网址，请妥善保管，清空记录不会删除已导出的文件。历史不包含访问域名或连接明细，不上传开发者服务器。删除控制器配置不会自动清除其历史，可另行清空。
 
-Switch history locally records controller names, modes, node and group names, selection paths, observation times and default-exit latency test results for 30 days. Controller history identities use a digest of connection parameters; the history database does not store plaintext secrets or addresses. Up to five daily recovery backups may contain older records. Recording can be paused and all observations and recovery backups cleared in Switch History. History contains no visited domains or connection details and is not uploaded to the developer. Removing a controller configuration does not automatically delete its history.
+Switch history locally records controller names, modes, node and group names, selection paths, observation times and default-exit latency test results for 30 days. Controller history identities use a digest of connection parameters; the database omits plaintext controller secrets and separate address fields. Avoid sensitive information in names. The app does not create history backups. Switch History lets you pause recording, clear all records or export JSON for all controllers. Keep exports private as they include names, paths and test URLs. Clearing history leaves exported files intact. History contains no visited domains or connection details and is not uploaded to the developer. Removing a controller configuration does not automatically delete its history.
+
+启用历史记录时，应用还在本机偏好设置中按日汇总刷新成功次数、失败类别、睡眠和网络变化次数、常驻内存采样峰值，保留最近 30 个自然日。这些统计随历史一起暂停和清空，不含请求内容，不写入导出文件，不上传。
+
+While recording is enabled, local preferences keep daily counts of successful refreshes, failure categories, sleep events and network changes, plus peak sampled resident memory for the last 30 calendar days. These statistics pause and clear with history. They exclude request contents and are never exported or uploaded.
 
 ClashBar 是连接用户已有 Clash API 控制器的菜单栏工具，不提供代理服务、VPN 服务或订阅，不内置代理内核。
 

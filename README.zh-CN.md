@@ -4,7 +4,7 @@
 
 原生 macOS 菜单栏应用，适用于提供 Clash API 的内核（Clash、Mihomo、sing-box）。在菜单栏就能看到默认出口落在哪个国家或地区，不用打开面板就能切换模式和节点。
 
-> 早期开发中（v0.2.1），暂未使用 Developer ID 签名。
+> ClashBar 0.2.3 已使用 Developer ID 签名并通过 Apple 公证。支持 macOS 13 及以上版本的 Apple 芯片和 Intel Mac。
 
 ## 安装
 
@@ -14,7 +14,7 @@ brew trust fangxuanxin/tap
 brew install --cask fangxuanxin/tap/clashbar
 ```
 
-也可以从 [Releases](https://github.com/fangxuanxin/ClashBar/releases) 下载 `ClashBar.zip`。应用还没经过公证，首次打开会被 macOS 拦下：到「系统设置 → 隐私与安全性」点**仍要打开**，或运行 `xattr -dr com.apple.quarantine /Applications/ClashBar.app`。
+也可以下载 [ClashBar.zip](https://github.com/fangxuanxin/ClashBar/releases/download/v0.2.3/ClashBar.zip)，解压后退出正在运行的旧版，将 ClashBar.app 拖入「应用程序」文件夹。保留 macOS 的默认安全检查即可。
 
 ## 菜单栏图标
 
@@ -56,7 +56,9 @@ ClashBar 不会自动切换节点，也不发起额外测速。默认每 30 秒�
 
 记录从启用后积累，无法补回安装前或应用退出期间的切换。两次轮询间的短暂切换可能漏掉；切换时间表示检测时间。睡眠、断连、暂停和超时造成的空白不计为稳定时长。负载均衡及无法解析到唯一节点的路径不伪造最终节点。测速样本读取当前出口节点已有的内核结果，保留原始时间并去重；旧版主动测速记录单独标识，可通过来源筛选查看。测速失败不等于实际断网，选择时间不代表流量使用或在线时长。
 
-历史库位于应用支持目录的 `History/history.sqlite`，仅当前用户可读，不记录明文口令、控制器地址、访问域名或连接明细。保留最近 30 天，不创建备份。点击窗口底部的「导出…」可选择位置，将库中全部控制器的原始路径区间和测速样本导出为 JSON，不受当前筛选影响；时间戳使用 Unix 秒，失败样本的延迟保留为 null。可在窗口暂停记录、清空全部控制器历史。删除控制器配置不会删除其历史；记录不上传开发者服务器。
+历史库位于应用支持目录的 `History/history.sqlite`，仅当前用户可读，不记录明文口令、控制器地址、访问域名或连接明细。保留最近 30 天，不创建备份。点击窗口底部的「导出…」可选择位置，将库中全部控制器的原始路径区间和测速样本导出为 JSON，不受当前筛选影响；时间戳使用 Unix 秒，失败样本的延迟保留为 null。可在窗口暂停记录、清空全部控制器历史。删除控制器配置不会删除其历史；记录不上传开发者服务器。导出包含控制器名称、路径及测试网址，分享前请检查敏感信息。
+
+「切换历史 → 运行统计」按本地自然日汇总全部控制器最近 30 天的刷新成功率、失败分类、睡眠及网络变化次数和刷新时采样的常驻内存峰值。一次刷新含内部自动重试，取消的刷新不计入分母。统计随历史暂停、清空，仅存于本机偏好设置，不写入导出文件。
 
 ## 控制器
 
@@ -97,7 +99,7 @@ Scripts/make-icon.sh          # 重新生成 Resources/AppIcon.icns
 
 已接入 Sparkle：Developer ID 签名的直接下载版支持自动检查、下载安装及正式版/测试版通道；Homebrew 安装支持在应用中检查并确认升级；开发构建打开 Releases。商店构建用 `CLASHBAR_DISTRIBUTION=app-store` 排除 Sparkle。
 
-公开 v0.1.1 需手动升级一次。正式启用直接下载版自动更新还需要 Developer ID 签名、公证和发布已签名更新源；本次开发未发布这些产物。发布候选、私钥备份及真实升级测试见 [自动更新与发布](docs/updates.md)。
+使用 0.2.2 或更早直装版的用户需手动升级一次至 0.2.3，以启用签名更新。Homebrew 用户运行 `brew update && brew upgrade --cask fangxuanxin/tap/clashbar` 即可。详见 [自动更新与发布](docs/updates.md)。
 
 ## 目录结构
 

@@ -9,7 +9,7 @@
 - 分类：工具
 - 关键词：Clash,Mihomo,菜单栏,控制器,节点,网络,延迟,状态
 - 支持 URL：https://github.com/fangxuanxin/ClashBar/issues
-- 隐私政策 URL：待发布公开 HTTPS 页面后填写
+- 隐私政策 URL：https://github.com/fangxuanxin/ClashBar/blob/main/Resources/PrivacyPolicy.txt
 
 描述：
 
@@ -21,7 +21,7 @@ ClashBar 连接你已经配置好的 Clash、Mihomo 或兼容 Clash API 的控�
 
 - 根据节点与分组名称，在菜单栏显示出口地区标签。
 - 查看分组及节点，切换支持手动选择的策略组。
-- 测试当前节点或整组延迟。
+- 查看控制器已有的延迟记录、节点切换时间线和本机运行统计。
 - 保存多个控制器，自动尝试已保存配置。
 - 支持英文、简体中文、快捷键及登录时启动。
 
@@ -36,7 +36,7 @@ ClashBar 不提供代理内核、节点、订阅或 VPN 服务，也不自动设
 - Category: Utilities
 - Keywords: Clash,Mihomo,controller,menu bar,nodes,latency,network,status
 - Support URL: https://github.com/fangxuanxin/ClashBar/issues
-- Privacy Policy URL: Fill in after publishing the HTTPS policy page
+- Privacy Policy URL: https://github.com/fangxuanxin/ClashBar/blob/main/Resources/PrivacyPolicy.txt
 
 Description:
 
@@ -48,7 +48,7 @@ Features:
 
 - Region labels inferred from node and group names.
 - Group and node browsing, with selection for supported selector groups.
-- Current-node and group latency tests.
+- Existing controller latency readings, a switch timeline and local refresh statistics.
 - Saved controllers with automatic connection attempts.
 - English and Simplified Chinese, keyboard shortcuts and launch at login.
 

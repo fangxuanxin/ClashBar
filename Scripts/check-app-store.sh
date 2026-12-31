@@ -8,6 +8,10 @@ codesign --verify --strict "$APP"
 codesign -d --entitlements :- "$APP" > "$CLASHBAR_BUILD_DIR/AppStore/checked-entitlements.plist" 2>/dev/null
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$CLASHBAR_BUILD_DIR/AppStore/checked-entitlements.plist")" == true ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.network.client' "$CLASHBAR_BUILD_DIR/AppStore/checked-entitlements.plist")" == true ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-write' "$CLASHBAR_BUILD_DIR/AppStore/checked-entitlements.plist")" == true ]]
+for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion; do
+    [[ "$(plutil -extract "$key" raw -o - "$APP/Contents/Info.plist")" == "$(plutil -extract "$key" raw -o - Resources/Info.plist)" ]] || { echo "错误：商店版 $key 与直装版不一致。"; exit 1; }
+done
 plutil -lint "$APP/Contents/Info.plist" "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
 [[ -s "$APP/Contents/Resources/PrivacyPolicy.txt" ]]
 [[ -s "$APP/Contents/Resources/AppIcon.icns" ]]

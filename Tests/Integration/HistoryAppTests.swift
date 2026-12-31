@@ -60,9 +60,13 @@ enum HistoryAppTests {
         verify(try await report().intervals.count == 1)
         let oldToken = history.observationGeneration
         history.enabled = false
+        history.record(.refresh(nil))
+        verify(history.refreshLog.days.isEmpty, "暂停时不记录运行统计")
         await record(60)
         verify(try await report().intervals.count == 1, "暂停后不记录")
         history.enabled = true
+        history.record(.refresh(.timeout))
+        verify(history.refreshLog.days.first?.timeouts == 1, "恢复后记录刷新失败原因")
         await history.sample(controller: controller, node: "stale", delay: 1, at: origin, token: oldToken)
         verify(try await report().samples.isEmpty, "暂停恢复后拒绝旧任务的测速结果")
         await record(90)
@@ -79,6 +83,7 @@ enum HistoryAppTests {
         let exportedIntervals = exported["intervals"] as! [[String: Any]]
         verify(Set(exportedIntervals.compactMap { $0["controller"] as? String }).count == 2, "导出包含全部控制器")
         await history.clear()
+        verify(history.refreshLog.days.isEmpty, "清空历史应一同清空运行统计")
         verify(try await report().intervals.isEmpty, "清空记录")
         await history.sample(controller: controller, node: "stale", delay: 1, at: origin, token: oldToken)
         verify(try await report().samples.isEmpty, "清空后拒绝旧任务的数据")
@@ -102,13 +107,19 @@ enum HistoryAppTests {
         }
         let raw = try Data(contentsOf: database)
         precondition(raw.range(of: Data(controller.secret.utf8)) == nil, "数据库不包含明文口令")
+        history.record(.refresh(nil))
+        history.record(.refresh(.unauthorized))
+        history.record(.sleep)
+        history.record(.networkChange)
         for language in [AppLanguage.chinese, .english] {
             L10n.selection = language
-            for tab in 0...1 {
-                let view = HistoryView(history: history, model: model, prefs: prefs, initialTab: tab, initialHours: 1)
+            for tab in 0...2 {
+                let statistics = tab == 2
+                let view = statistics ? AnyView(RefreshStatisticsView(history: history).background(Color(nsColor: .windowBackgroundColor)))
+                    : AnyView(HistoryView(history: history, model: model, prefs: prefs, initialTab: tab, initialHours: 1))
                 let window = NSWindow(contentViewController: NSHostingController(rootView: view))
                 window.styleMask = [.titled, .closable, .resizable]
-                window.setContentSize(NSSize(width: 960, height: 760))
+                window.setContentSize(statistics ? NSSize(width: 604, height: 464) : NSSize(width: 960, height: 760))
                 window.title = HistoryText.title
                 window.center()
                 window.makeKeyAndOrderFront(nil)
@@ -119,7 +130,7 @@ enum HistoryAppTests {
                 content.cacheDisplay(in: content.bounds, to: bitmap)
                 let png = bitmap.representation(using: .png, properties: [:])!
                 try png.write(to: root.appendingPathComponent("history-\(language.rawValue)-\(tab).png"))
-                precondition(content.bounds.width >= 900, "历史窗口布局尺寸")
+                precondition(content.bounds.width >= (statistics ? 600 : 900), "历史窗口布局尺寸")
                 window.orderOut(nil)
             }
         }
