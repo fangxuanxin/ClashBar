@@ -32,11 +32,11 @@ ClashBar 不提供代理内核、节点、订阅或 VPN 服务，也不自动设
 ## English
 
 - Name: ClashBar
-- Subtitle: Your controller in the menu bar
+- Subtitle: Menu bar controller for Clash
 - Category: Utilities
 - Keywords: Clash,Mihomo,controller,menu bar,nodes,latency,network,status
 - Support URL: https://github.com/fangxuanxin/ClashBar/issues
-- Privacy Policy URL: https://github.com/fangxuanxin/ClashBar/blob/main/Resources/PrivacyPolicy.txt
+- Privacy Policy URL: https://github.com/fangxuanxin/ClashBar/blob/main/docs/app-store/privacy.md
 
 Description:
 
