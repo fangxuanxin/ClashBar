@@ -30,7 +30,7 @@ verify_bundle() {
     [[ "$(plutil -extract CFBundleShortVersionString raw -o - "$info")" == "$VERSION" ]]
     [[ "$(plutil -extract CFBundleVersion raw -o - "$info")" == "$BUILD_NUMBER" ]]
     [[ "$(plutil -extract SUPublicEDKey raw -o - "$info")" == "$(cat Resources/UpdatePublicKey.txt)" ]]
-    [[ "$(plutil -extract SUFeedURL raw -o - "$info")" == "https://raw.githubusercontent.com/fangxuanxin/ClashBar/main/appcast.xml" ]]
+    [[ "$(plutil -extract SUFeedURL raw -o - "$info")" == "https://raw.githubusercontent.com/yshari/ClashBar/main/appcast.xml" ]]
     [[ "$(plutil -extract SURequireSignedFeed raw -o - "$info")" == true ]]
     [[ "$(plutil -extract SUVerifyUpdateBeforeExtraction raw -o - "$info")" == true ]]
     if plutil -extract ClashBarUpdateTest raw -o - "$info" >/dev/null 2>&1; then exit 1; fi

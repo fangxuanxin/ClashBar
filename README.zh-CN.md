@@ -9,12 +9,12 @@
 ## 安装
 
 ```sh
-brew tap fangxuanxin/tap
-brew trust fangxuanxin/tap
-brew install --cask fangxuanxin/tap/clashbar
+brew tap yshari/tap
+brew trust yshari/tap
+brew install --cask yshari/tap/clashbar
 ```
 
-也可以下载 [ClashBar.zip](https://github.com/fangxuanxin/ClashBar/releases/download/v0.2.3/ClashBar.zip)，解压后退出正在运行的旧版，将 ClashBar.app 拖入「应用程序」文件夹。保留 macOS 的默认安全检查即可。
+也可以下载 [ClashBar.zip](https://github.com/yshari/ClashBar/releases/download/v0.2.3/ClashBar.zip)，解压后退出正在运行的旧版，将 ClashBar.app 拖入「应用程序」文件夹。保留 macOS 的默认安全检查即可。
 
 ## 菜单栏图标
 
@@ -99,7 +99,7 @@ Scripts/make-icon.sh          # 重新生成 Resources/AppIcon.icns
 
 已接入 Sparkle：Developer ID 签名的直接下载版支持自动检查、下载安装及正式版/测试版通道；Homebrew 安装支持在应用中检查并确认升级；开发构建打开 Releases。商店构建用 `CLASHBAR_DISTRIBUTION=app-store` 排除 Sparkle。
 
-使用 0.2.2 或更早直装版的用户需手动升级一次至 0.2.3，以启用签名更新。Homebrew 用户运行 `brew update && brew upgrade --cask fangxuanxin/tap/clashbar` 即可。详见 [自动更新与发布](docs/updates.md)。
+使用 0.2.2 或更早直装版的用户需手动升级一次至 0.2.3，以启用签名更新。从 `yshari/tap` 安装的用户请运行 `brew update && brew upgrade --cask yshari/tap/clashbar`。0.2.3 在账号改名前签名，应用内更新可能无法识别新仓库。改名前安装的用户请保留原有 tap，运行 `brew update && brew upgrade --cask clashbar`。详见 [自动更新与发布](docs/updates.md)。
 
 ## 目录结构
 

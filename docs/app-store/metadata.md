@@ -8,8 +8,8 @@
 - 副标题：菜单栏里的控制器与节点状态
 - 分类：工具
 - 关键词：Clash,Mihomo,菜单栏,控制器,节点,网络,延迟,状态
-- 支持 URL：https://github.com/fangxuanxin/ClashBar/issues
-- 隐私政策 URL：https://github.com/fangxuanxin/ClashBar/blob/main/Resources/PrivacyPolicy.txt
+- 支持 URL：https://github.com/yshari/ClashBar/issues
+- 隐私政策 URL：https://github.com/yshari/ClashBar/blob/main/Resources/PrivacyPolicy.txt
 
 描述：
 
@@ -35,8 +35,8 @@ ClashBar 不提供代理内核、节点、订阅或 VPN 服务，也不自动设
 - Subtitle: Menu bar controller for Clash
 - Category: Utilities
 - Keywords: Clash,Mihomo,controller,menu bar,nodes,latency,network,status
-- Support URL: https://github.com/fangxuanxin/ClashBar/issues
-- Privacy Policy URL: https://github.com/fangxuanxin/ClashBar/blob/main/docs/app-store/privacy.md
+- Support URL: https://github.com/yshari/ClashBar/issues
+- Privacy Policy URL: https://github.com/yshari/ClashBar/blob/main/docs/app-store/privacy.md
 
 Description:
 

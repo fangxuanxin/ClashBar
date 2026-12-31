@@ -33,6 +33,8 @@ with tempfile.TemporaryDirectory(prefix="ClashBar release feed ") as folder:
     stable = dict(INFO, CFBundleShortVersionString="0.1.2")
     item = ET.fromstring(release_feed.create_feed(PREVIOUS, stable, archive, SIGNATURE)).find("channel/item")
     assert item.find(f"{{{NAMESPACE}}}channel") is None, "正式版被错误放到测试通道"
+    assert item.findtext("link") == "https://github.com/yshari/ClashBar/releases/tag/v0.1.2"
+    assert item.find("enclosure").get("url") == "https://github.com/yshari/ClashBar/releases/download/v0.1.2/ClashBar.zip"
     for changes in [
         {"CFBundleVersion": "2"},
         {"CFBundleShortVersionString": "0.1.2;bad"},

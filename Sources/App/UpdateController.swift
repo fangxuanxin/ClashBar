@@ -14,7 +14,7 @@ final class UpdateController: NSObject, ObservableObject {
     }
 
     static let shared = UpdateController()
-    static let releasesURL = URL(string: "https://github.com/fangxuanxin/ClashBar/releases")!
+    static let releasesURL = URL(string: "https://github.com/yshari/ClashBar/releases")!
     private let defaults: UserDefaults
     private let bundle: Bundle
     private var automaticTask: Task<Void, Never>?
@@ -189,7 +189,7 @@ final class UpdateController: NSObject, ObservableObject {
             guard let self else { return }
             defer { isChecking = false }
             do {
-                let path = installation.tap == "homebrew/cask" ? "Homebrew/homebrew-cask/HEAD/Casks/c/clashbar.rb" : "fangxuanxin/homebrew-tap/main/Casks/clashbar.rb"
+                let path = installation.tap == "homebrew/cask" ? "Homebrew/homebrew-cask/HEAD/Casks/c/clashbar.rb" : "yshari/homebrew-tap/main/Casks/clashbar.rb"
                 let url = URL(string: "https://raw.githubusercontent.com/" + path)!
                 var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
                 request.setValue("ClashBar", forHTTPHeaderField: "User-Agent")

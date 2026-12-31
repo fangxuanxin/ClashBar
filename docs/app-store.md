@@ -58,7 +58,7 @@ bash Scripts/package-app-store.sh
 文案见 [中英文商店文案](app-store/metadata.md)，审核备注见 [审核说明](app-store/review-notes.md)，政策正文见 [隐私政策](../Resources/PrivacyPolicy.txt)。
 
 - [ ] 发布无需登录即可访问的 HTTPS 隐私政策页面，将实际 URL 填入 App Store Connect。仓库内文件不等于已上线页面。
-- [ ] 核实支持页面公开可访问，可先使用 `https://github.com/fangxuanxin/ClashBar/issues`。
+- [ ] 核实支持页面公开可访问，可先使用 `https://github.com/yshari/ClashBar/issues`。
 - [ ] 填写真实版权主体、审核联系人、电话和邮箱，不从代码推断法定身份。
 - [ ] 按最终版本核对 App Privacy。当前商店版无开发者遥测，拟选「不收集数据」，仍需按 Apple 定义和实际服务确认；不能宣称应用没有网络请求。
 - [ ] 如实完成年龄分级、内容权利、加密出口合规、售价、地区及适用主体信息。HTTPS/系统加密按 Apple 问卷处理，不预填未经确认的加密豁免键值。

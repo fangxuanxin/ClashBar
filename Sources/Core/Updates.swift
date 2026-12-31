@@ -53,6 +53,25 @@ struct HomebrewInstallation: Equatable {
     var executable: URL { prefix.appendingPathComponent("bin/brew") }
     var qualifiedName: String { tap + "/clashbar" }
 
+    private static func recognizes(_ tap: String, prefix: URL) -> Bool {
+        if ["yshari/tap", "fxx/tap", "homebrew/cask"].contains(tap) { return true }
+        guard tap.range(of: #"^[a-z0-9][a-z0-9-]{0,38}/tap\z"#, options: .regularExpression) != nil else { return false }
+        let owner = tap.split(separator: "/")[0]
+        let repository = prefix.path == "/usr/local" ? prefix.appendingPathComponent("Homebrew") : prefix
+        let config = repository.appendingPathComponent("Library/Taps/\(owner)/homebrew-tap/.git/config")
+        guard let raw = try? String(contentsOf: config, encoding: .utf8) else { return false }
+        var origin = false
+        var urls: [String] = []
+        for line in raw.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("[") { origin = trimmed == #"[remote "origin"]"# }
+            guard origin, let separator = trimmed.firstIndex(of: "="),
+                  trimmed[..<separator].trimmingCharacters(in: .whitespaces).lowercased() == "url" else { continue }
+            urls.append(trimmed[trimmed.index(after: separator)...].trimmingCharacters(in: .whitespaces))
+        }
+        return urls == ["https://github.com/yshari/homebrew-tap"] || urls == ["https://github.com/yshari/homebrew-tap.git"]
+    }
+
     static func find(app: URL, roots: [URL] = [URL(fileURLWithPath: "/opt/homebrew/Caskroom"), URL(fileURLWithPath: "/usr/local/Caskroom")]) throws -> Self? {
         let manager = FileManager.default
         let resolved = app.resolvingSymlinksInPath().standardizedFileURL
@@ -70,7 +89,7 @@ struct HomebrewInstallation: Equatable {
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let source = json["source"] as? [String: Any],
                   let tap = source["tap"] as? String,
-                  ["fangxuanxin/tap", "fxx/tap", "homebrew/cask"].contains(tap) else { throw UpdateFailure.invalidReceipt }
+                  recognizes(tap, prefix: root.deletingLastPathComponent()) else { throw UpdateFailure.invalidReceipt }
             matches.append(Self(prefix: root.deletingLastPathComponent(), tap: tap))
         }
         guard matches.count <= 1 else { throw UpdateFailure.ambiguousInstallation }

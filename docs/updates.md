@@ -64,8 +64,8 @@ Scripts/release.sh
 
 1. 为对应源码创建 `v显示版本` 标签，创建 GitHub Release，上传未经再次改动的 `ClashBar.zip` 和 `SHA256SUMS`。测试版标记为 prerelease。
 2. 从 Release 的实际地址下载压缩包，校验 SHA256 与候选一致，确认 Apple 公证有效。
-3. 将候选的已签名 `appcast.xml` 原样替换根目录文件并推送到 `main`。不要格式化或手工修改签名后的 XML；修改后必须重新签名。应用读取固定地址 `https://raw.githubusercontent.com/fangxuanxin/ClashBar/main/appcast.xml`。
-4. 正式版再更新 `fangxuanxin/homebrew-tap` 的 `Casks/clashbar.rb`：版本、同一 Release 压缩包 URL 和 SHA256。测试版不改稳定 cask。
+3. 将候选的已签名 `appcast.xml` 原样替换根目录文件并推送到 `main`。不要格式化或手工修改签名后的 XML；修改后必须重新签名。应用读取固定地址 `https://raw.githubusercontent.com/yshari/ClashBar/main/appcast.xml`。
+4. 正式版再更新 `yshari/homebrew-tap` 的 `Casks/clashbar.rb`：版本、同一 Release 压缩包 URL 和 SHA256。测试版不改稳定 cask。
 5. 使用上一个正式版的真实安装副本检查更新，验证检查、下载、安装、重启及配置保留。Homebrew 另用真正的 cask 安装验证升级和记录。
 
 先确保包已公开可下载，再更新 feed。发布失败时保留旧更新源，不向用户推送损坏候选。本地测试成功不能替代公开渠道的验证。

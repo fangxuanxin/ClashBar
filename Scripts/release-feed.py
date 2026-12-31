@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 PROJECT = Path(__file__).resolve().parents[1]
 NAMESPACE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
-RELEASES = "https://github.com/fangxuanxin/ClashBar/releases"
+RELEASES = "https://github.com/yshari/ClashBar/releases"
 ET.register_namespace("sparkle", NAMESPACE)
 
 

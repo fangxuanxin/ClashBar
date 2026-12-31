@@ -8,15 +8,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
       <sparkle:version>8</sparkle:version>
       <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/fangxuanxin/ClashBar/releases/tag/v0.2.3</link>
-      <enclosure url="https://github.com/fangxuanxin/ClashBar/releases/download/v0.2.3/ClashBar.zip" length="2522201" type="application/octet-stream" sparkle:edSignature="y5JIztdmVxTwQdTFvFHrAeGo3CcP0mSgWJvGtD4lOJF6B95GbNmAgg/LmgqvQk4KKxvjSzkCWgn+464Rm29vCg=="></enclosure>
+      <link>https://github.com/yshari/ClashBar/releases/tag/v0.2.3</link>
+      <enclosure url="https://github.com/yshari/ClashBar/releases/download/v0.2.3/ClashBar.zip" length="2522201" type="application/octet-stream" sparkle:edSignature="y5JIztdmVxTwQdTFvFHrAeGo3CcP0mSgWJvGtD4lOJF6B95GbNmAgg/LmgqvQk4KKxvjSzkCWgn+464Rm29vCg=="></enclosure>
     </item>
     <title>ClashBar</title>
-    <link>https://github.com/fangxuanxin/ClashBar/releases</link>
+    <link>https://github.com/yshari/ClashBar/releases</link>
     <description>ClashBar signed updates</description>
     <language>en</language>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: dZiWBBKxOMWo9SIF3QQjUR8deqlbVZ2tOLIdHD8X1NBxAbGyQAVsQVvYABPDWAxQh/R9qPn5S8s1ti7xZ0YvBg==
-length: 1240
+edSignature: CwLbwkCyBm0eQss9BF4q47Aso8tqYTYXCiQd46v5sEKcVEGTtqDwqXs1TVfY11ftI4snJkho2OdoZTdpq5qhDw==
+length: 1225
 -->

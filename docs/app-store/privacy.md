@@ -26,4 +26,4 @@ ClashBar reads existing health-check timestamps, results and test URLs without i
 
 ## Contact
 
-For support or privacy questions, visit [ClashBar Support](https://github.com/fangxuanxin/ClashBar/issues). GitHub processes website visits under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Do not post controller secrets, private configuration or history exports in public issues.
+For support or privacy questions, visit [ClashBar Support](https://github.com/yshari/ClashBar/issues). GitHub processes website visits under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Do not post controller secrets, private configuration or history exports in public issues.

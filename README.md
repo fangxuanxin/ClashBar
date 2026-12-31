@@ -19,12 +19,12 @@ A native macOS menu bar app for Clash-API cores (Clash, Mihomo, sing-box). At a 
 ## Install
 
 ```sh
-brew tap fangxuanxin/tap
-brew trust fangxuanxin/tap
-brew install --cask fangxuanxin/tap/clashbar
+brew tap yshari/tap
+brew trust yshari/tap
+brew install --cask yshari/tap/clashbar
 ```
 
-Or download [ClashBar.zip](https://github.com/fangxuanxin/ClashBar/releases/download/v0.2.3/ClashBar.zip), unzip it, quit ClashBar if it is running and move ClashBar.app to Applications. Keep macOS security checks enabled.
+Or download [ClashBar.zip](https://github.com/yshari/ClashBar/releases/download/v0.2.3/ClashBar.zip), unzip it, quit ClashBar if it is running and move ClashBar.app to Applications. Keep macOS security checks enabled.
 
 ## Menu bar icon
 
@@ -89,7 +89,7 @@ The store build has separate sandbox entitlements, privacy resources and a signe
 
 Developer ID signed direct builds use Sparkle for automatic checks, downloads and installation, with stable and beta channels. Homebrew installations check their owning tap and offer a confirmed Brew upgrade. Development builds open Releases; `CLASHBAR_DISTRIBUTION=app-store` excludes Sparkle and external update controls for future store distribution.
 
-Direct installs of 0.2.2 and earlier need one manual upgrade to 0.2.3 to enable signed updates. Homebrew users can run `brew update && brew upgrade --cask fangxuanxin/tap/clashbar`. See [update and release procedures](docs/updates.md).
+Direct installs of 0.2.2 and earlier need one manual upgrade to 0.2.3 to enable signed updates. For installs from `yshari/tap`, use `brew update && brew upgrade --cask yshari/tap/clashbar`. The signed 0.2.3 app predates the account rename and may not recognize the new tap in its update menu. If you installed before the rename, keep your existing tap and run `brew update && brew upgrade --cask clashbar`. See [update and release procedures](docs/updates.md).
 
 ## Layout
 

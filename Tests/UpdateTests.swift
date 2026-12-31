@@ -22,8 +22,17 @@ func testUpdatePolicy() {
         try manager.createDirectory(at: version, withIntermediateDirectories: true)
         try manager.createDirectory(at: metadata, withIntermediateDirectories: true)
         try manager.createSymbolicLink(at: version.appendingPathComponent("ClashBar.app"), withDestinationURL: app)
-        let receipt = try JSONSerialization.data(withJSONObject: ["source": ["tap": "fxx/tap"]])
-        try receipt.write(to: metadata.appendingPathComponent("INSTALL_RECEIPT.json"))
+        let receiptURL = metadata.appendingPathComponent("INSTALL_RECEIPT.json")
+        let aliasConfig = root.appendingPathComponent("brew/Library/Taps/legacy/homebrew-tap/.git/config")
+        try manager.createDirectory(at: aliasConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let originConfig = "[remote \"origin\"]\n\turl = https://github.com/yshari/homebrew-tap\n"
+        try originConfig.write(to: aliasConfig, atomically: true, encoding: .utf8)
+        for tap in ["yshari/tap", "legacy/tap", "homebrew/cask", "fxx/tap"] {
+            let receipt = try JSONSerialization.data(withJSONObject: ["source": ["tap": tap]])
+            try receipt.write(to: receiptURL)
+            let managed = try HomebrewInstallation.find(app: app, roots: [caskroot])
+            expectEqual(managed?.qualifiedName, tap + "/clashbar", "升级沿用安装记录中的仓库")
+        }
         let found = try HomebrewInstallation.find(app: app, roots: [caskroot])
         expectEqual(found?.tap, "fxx/tap", "保留实际安装仓库别名")
         expectEqual(found?.qualifiedName, "fxx/tap/clashbar", "升级指定拥有此安装的仓库")
@@ -42,7 +51,15 @@ func testUpdatePolicy() {
                 expect(false, "应拒绝不匹配、非法、过旧或固定版本")
             } catch { expect(true, "拒绝不安全的升级计划") }
         }
-        try manager.removeItem(at: metadata.appendingPathComponent("INSTALL_RECEIPT.json"))
+        try (originConfig + "\turl = https://github.com/other/homebrew-tap\n").write(to: aliasConfig, atomically: true, encoding: .utf8)
+        for tap in ["other/tap", "legacy/tap", "../legacy/tap", "-invalid/tap"] {
+            try JSONSerialization.data(withJSONObject: ["source": ["tap": tap]]).write(to: receiptURL)
+            do {
+                _ = try HomebrewInstallation.find(app: app, roots: [caskroot])
+                expect(false, "不接受不明来源的安装记录")
+            } catch UpdateFailure.invalidReceipt { expect(true, "拒绝未知仓库") }
+        }
+        try manager.removeItem(at: receiptURL)
         do {
             _ = try HomebrewInstallation.find(app: app, roots: [caskroot])
             expect(false, "缺少安装记录时不能当作直接下载版")

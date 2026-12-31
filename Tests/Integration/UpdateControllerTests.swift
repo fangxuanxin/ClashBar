@@ -20,7 +20,7 @@ enum UpdateControllerTests {
         """
         try Data(script.utf8).write(to: executable)
         try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: executable.path)
-        let installation = HomebrewInstallation(prefix: root, tap: "fangxuanxin/tap")
+        let installation = HomebrewInstallation(prefix: root, tap: "yshari/tap")
         let output = try await UpdateController.runBrew(installation, arguments: ["info"])
         guard let object = try JSONSerialization.jsonObject(with: output) as? [String: Any], object["casks"] != nil else {
             fatalError("stderr 警告污染了 Homebrew JSON")
